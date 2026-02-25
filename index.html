@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Dana</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#f2f4f8;display:flex;justify-content:center;}
+
+.login-screen{
+  width:100%;max-width:420px;min-height:100vh;
+  background:linear-gradient(135deg,#1da1f2,#0d6efd);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+
+.login-logo{
+  display:flex;align-items:center;gap:8px;
+  font-weight:600;font-size:20px;
+  color:white;margin-bottom:25px;
+}
+.login-logo-icon{
+  background:white;width:32px;height:32px;
+  border-radius:8px;display:flex;
+  align-items:center;justify-content:center;
+}
+.login-logo-icon svg{
+  width:18px;height:18px;fill:#0d6efd;
+}
+
+.login-box{
+  background:white;padding:30px;border-radius:25px;
+  width:85%;text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+.login-box input{
+  width:100%;padding:12px;border-radius:12px;
+  border:1px solid #ddd;margin-bottom:15px;
+}
+.login-box button{
+  width:100%;padding:12px;border-radius:12px;
+  border:none;background:#0d6efd;color:white;
+  font-weight:600;cursor:pointer;
+}
+
+.app{
+  width:100%;max-width:420px;min-height:100vh;
+  background:#fff;box-shadow:0 0 20px rgba(0,0,0,0.05);
+  position:relative;display:none;
+}
+
+.header{
+  background:linear-gradient(135deg,#1da1f2,#0d6efd);
+  color:white;padding:25px 20px 100px;
+  border-bottom-left-radius:40px;
+  border-bottom-right-radius:40px;
+  position:relative;
+}
+.header-date{
+  position:absolute;top:20px;right:20px;
+  font-size:11px;opacity:0.9;
+}
+.logo{
+  display:flex;align-items:center;gap:8px;
+  font-weight:600;font-size:18px;
+}
+.logo-icon{
+  background:white;width:28px;height:28px;
+  border-radius:8px;display:flex;
+  align-items:center;justify-content:center;
+}
+.logo-icon svg{
+  width:16px;height:16px;fill:#0d6efd;
+}
+
+.saldo-box{margin-top:15px;}
+.saldo-box h2{font-size:14px;font-weight:400;}
+.saldo-box p{font-size:30px;font-weight:600;margin-top:8px;}
+
+.card{
+  background:white;margin:-70px 15px 20px;
+  padding:20px;border-radius:25px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  position:relative;z-index:10;
+}
+.summary{
+  display:flex;justify-content:space-between;
+  text-align:center;margin-bottom:18px;
+}
+.summary div h3{font-size:13px;color:#777;}
+.summary div p{font-size:16px;font-weight:600;}
+
+form{display:flex;flex-direction:column;gap:12px;}
+input,select,button{
+  padding:12px;border-radius:12px;
+  border:1px solid #ddd;font-size:14px;
+}
+button{
+  background:#0d6efd;color:white;
+  border:none;font-weight:600;cursor:pointer;
+}
+
+.filter-box{margin:10px 0;display:flex;flex-direction:column;gap:8px;}
+
+.transaksi-item{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid #eee;
+}
+.transaksi-kiri{
+  display:flex;align-items:center;gap:10px;
+}
+.garis{width:4px;height:35px;border-radius:3px;}
+.garis.masuk{background:#0d6efd;}
+.garis.keluar{background:#dc2626;}
+
+.transaksi-text{display:flex;flex-direction:column;font-size:13px;}
+.transaksi-text small{color:#777;font-size:11px;}
+
+.nominal{font-weight:600;font-size:14px;}
+.nominal.masuk{color:#0d6efd;}
+.nominal.keluar{color:#dc2626;}
+
+.hapus{
+  background:red;color:white;border:none;
+  border-radius:6px;padding:4px 7px;
+  font-size:11px;cursor:pointer;margin-left:8px;
+}
+
+canvas{margin-top:20px;}
+
+.logout-btn{
+  margin-top:15px;width:100%;padding:10px;
+  border-radius:12px;border:none;
+  background:#ff4444;color:white;
+  font-weight:600;cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-logo">
+    <div class="login-logo-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M2 7c0-1.1.9-2 2-2h14a2 2 0 0 1 2 2v2h1a1 1 0 0 1 1 1v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/>
+      </svg>
+    </div>
+    <div>My Dana</div>
+  </div>
+
+  <div class="login-box">
+    <h2>Masukkan Nama</h2>
+    <input type="text" id="namaInput" placeholder="Nama Anda" />
+    <button onclick="login()">Masuk</button>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-date" id="tanggalHeader"></div>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 7c0-1.1.9-2 2-2h14a2 2 0 0 1 2 2v2h1a1 1 0 0 1 1 1v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/>
+        </svg>
+      </div>
+      <div>My Dana</div>
+    </div>
+
+    <div class="saldo-box">
+      <h2 id="namaDisplay">Saldo</h2>
+      <p id="saldo">Rp 0</p>
+    </div>
+  </div>
+
+  <div class="card">
+
+    <div class="summary">
+      <div>
+        <h3>Pemasukan</h3>
+        <p id="masuk">Rp 0</p>
+      </div>
+      <div>
+        <h3>Pengeluaran</h3>
+        <p id="keluar">Rp 0</p>
+      </div>
+    </div>
+
+    <form id="form">
+      <input type="text" id="keterangan" placeholder="Keterangan" required />
+      <input type="number" id="jumlah" placeholder="Jumlah" required />
+      <select id="tipe">
+        <option value="masuk">Pemasukan</option>
+        <option value="keluar">Pengeluaran</option>
+      </select>
+      <button type="submit">Tambah Transaksi</button>
+    </form>
+
+    <div class="filter-box">
+      <select id="filter" onchange="toggleBulan(); render();">
+        <option value="semua">Semua</option>
+        <option value="hari">Hari Ini</option>
+        <option value="minggu">Minggu Ini</option>
+        <option value="bulan">Pilih Bulan</option>
+        <option value="tahun">Tahun Ini</option>
+      </select>
+
+      <select id="bulanSelect" style="display:none;" onchange="render()">
+        <option value="0">Januari</option>
+        <option value="1">Februari</option>
+        <option value="2">Maret</option>
+        <option value="3">April</option>
+        <option value="4">Mei</option>
+        <option value="5">Juni</option>
+        <option value="6">Juli</option>
+        <option value="7">Agustus</option>
+        <option value="8">September</option>
+        <option value="9">Oktober</option>
+        <option value="10">November</option>
+        <option value="11">Desember</option>
+      </select>
+    </div>
+
+    <div id="list"></div>
+    <canvas id="chartKeuangan"></canvas>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+
+  </div>
+</div>
+
+<script>
+let transaksi = JSON.parse(localStorage.getItem("transaksi")) || [];
+let nama = localStorage.getItem("nama");
+
+const app=document.getElementById("app");
+const loginScreen=document.getElementById("loginScreen");
+if(nama){ mulaiApp(); }
+
+function login(){
+  const input=document.getElementById("namaInput").value;
+  if(input.trim()!==""){
+    localStorage.setItem("nama",input);
+    nama=input;
+    mulaiApp();
+  }
+}
+function logout(){
+  localStorage.removeItem("nama");
+  location.reload();
+}
+function mulaiApp(){
+  loginScreen.style.display="none";
+  app.style.display="block";
+  document.getElementById("namaDisplay").innerText="Saldo, "+nama;
+}
+
+const saldoEl=document.getElementById("saldo");
+const masukEl=document.getElementById("masuk");
+const keluarEl=document.getElementById("keluar");
+const listEl=document.getElementById("list");
+const ctx=document.getElementById("chartKeuangan").getContext("2d");
+const tanggalHeader=document.getElementById("tanggalHeader");
+let chart;
+
+function formatRupiah(angka){ return "Rp "+angka.toLocaleString("id-ID"); }
+function formatTanggal(date){ return new Date(date).toLocaleDateString("id-ID"); }
+
+tanggalHeader.innerText=formatTanggal(new Date());
+
+function toggleBulan(){
+  const filter=document.getElementById("filter").value;
+  document.getElementById("bulanSelect").style.display =
+    filter==="bulan" ? "block" : "none";
+}
+
+function getStartOfWeek(date){
+  const d=new Date(date);
+  const day=d.getDay()||7;
+  if(day!==1) d.setDate(d.getDate()-(day-1));
+  d.setHours(0,0,0,0);
+  return d;
+}
+
+function filterTransaksi(data){
+  const filter=document.getElementById("filter").value;
+  const now=new Date();
+  const tahunSekarang=now.getFullYear();
+
+  return data.filter(t=>{
+    const tgl=new Date(t.tanggal);
+
+    if(filter==="hari"){
+      return tgl.toDateString()===now.toDateString();
+    }
+    if(filter==="minggu"){
+      const start=getStartOfWeek(now);
+      const end=new Date(start);
+      end.setDate(start.getDate()+6);
+      end.setHours(23,59,59,999);
+      return tgl>=start && tgl<=end;
+    }
+    if(filter==="bulan"){
+      const bulan=parseInt(document.getElementById("bulanSelect").value);
+      return tgl.getMonth()===bulan &&
+             tgl.getFullYear()===tahunSekarang;
+    }
+    if(filter==="tahun"){
+      return tgl.getFullYear()===tahunSekarang;
+    }
+    return true;
+  });
+}
+
+function renderChart(totalMasuk,totalKeluar){
+  if(chart) chart.destroy();
+  chart=new Chart(ctx,{
+    type:"doughnut",
+    data:{
+      labels:["Masuk","Keluar"],
+      datasets:[{
+        data:[totalMasuk,totalKeluar],
+        backgroundColor:["#0d6efd","#dc2626"]
+      }]
+    },
+    options:{plugins:{legend:{display:false}}}
+  });
+}
+
+function render(){
+  listEl.innerHTML="";
+  let totalMasuk=0,totalKeluar=0;
+
+  const data=filterTransaksi(transaksi);
+
+  data.forEach(t=>{
+    if(t.tipe==="masuk") totalMasuk+=t.jumlah;
+    else totalKeluar+=t.jumlah;
+
+    listEl.innerHTML+=`
+      <div class="transaksi-item">
+        <div class="transaksi-kiri">
+          <div class="garis ${t.tipe}"></div>
+          <div class="transaksi-text">
+            <small>${formatTanggal(t.tanggal)}</small>
+            <span>${t.keterangan}</span>
+          </div>
+        </div>
+        <div>
+          <span class="nominal ${t.tipe}">
+            ${t.tipe==="masuk" ? "+ " : "- "}
+            ${formatRupiah(t.jumlah)}
+          </span>
+          <button class="hapus" onclick="hapus(${transaksi.indexOf(t)})">X</button>
+        </div>
+      </div>`;
+  });
+
+  saldoEl.innerText=formatRupiah(totalMasuk-totalKeluar);
+  masukEl.innerText=formatRupiah(totalMasuk);
+  keluarEl.innerText=formatRupiah(totalKeluar);
+
+  renderChart(totalMasuk,totalKeluar);
+  localStorage.setItem("transaksi",JSON.stringify(transaksi));
+}
+
+function hapus(index){
+  transaksi.splice(index,1);
+  render();
+}
+
+document.getElementById("form").addEventListener("submit",function(e){
+  e.preventDefault();
+  transaksi.push({
+    tanggal:new Date(),
+    keterangan:keterangan.value,
+    jumlah:parseInt(jumlah.value),
+    tipe:tipe.value
+  });
+  this.reset();
+  render();
+});
+
+render();
+</script>
+
+</body>
+</html>
